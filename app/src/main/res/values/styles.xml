@@ -1,0 +1,7 @@
+<resources>
+    <style name="ShelfTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch</item>
+        <item name="android:windowSplashScreenBackground">@color/shelf_green</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/shelf</item>
+    </style>
+</resources>

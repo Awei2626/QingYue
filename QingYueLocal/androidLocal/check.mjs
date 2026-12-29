@@ -1,0 +1,10 @@
+const page=(await (await fetch('http://127.0.0.1:9328/json')).json())[0];
+const w=new WebSocket(page.webSocketDebuggerUrl);
+let id=0;
+const promises=new Map();
+w.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)promises.get(m.id)(m.result||m.error)};
+const send=(method,params={})=>new Promise(resolve=>{promises.set(++id,resolve);w.send(JSON.stringify({method,params,id}))});
+await new Promise(r=>w.onopen=r);
+const run=async expression=>{let r=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});console.log(r.result?.value??r.exceptionDetails?.exception?.description??r)};
+await run(process.argv[2]||'[location.href,innerWidth,document.body.innerText.slice(0,300),navigator.userAgent,typeof vex,performance.getEntriesByType("resource").slice(-6).map(x=>x.name)]');
+w.close();

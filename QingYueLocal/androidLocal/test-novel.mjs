@@ -1,0 +1,48 @@
+// Test the packaged worker after assembleDebug without user books.
+import assert from "node:assert/strict";
+import {readdirSync,readFileSync} from "node:fs";
+import vm from "node:vm";
+const dir=new URL("../../app/build/generated/webAssets/static/",import.meta.url);
+const file=readdirSync(dir).find(s=>/^novel\.worker-.*\.js$/.test(s));
+assert(file,"Build Android assets first");
+let response;
+const self={postMessage(r){response=r}};
+vm.runInNewContext(readFileSync(new URL(file,dir),"utf8"),{self,TextDecoder,Blob});
+function parse(text,options={}){
+ const bytes=typeof text==="string"?new TextEncoder().encode(text):text;
+ self.onmessage({data:{bytes,options:{clean:true,rules:"",pattern:"",encoding:"",...options}}});
+ return response;
+}
+const gbk=parse(Uint8Array.from([0xb5,0xda,0xd2,0xbb,0xd5,0xc2,10,0xd6,0xd0,0xce,0xc4]));
+assert.equal(gbk.encoding,"gb18030");
+assert.equal(gbk.parts[0].title,"第一章");
+assert.equal(gbk.parts[0].body,"中文");
+const sample="第一章 清晨\r\n  书店  \n\n 广告内容\n第二章 傍晚\r码头";
+const result=parse(sample,{rules:"广告\n书店=>茶楼"});
+assert.equal(result.parts.length,2);
+assert.equal(result.parts[0].body,"茶楼");
+assert.equal(result.parts[1].body,"码头");
+assert.ok(parse(sample,{pattern:"["}).error);
+assert.ok(parse(sample,{pattern:"^不会匹配"}).error);
+assert.equal(parse("甲、上\n晨起\n乙、下\n暮归",{pattern:"^[甲乙]、"}).parts.length,2);
+assert.equal(parse("开头\n\n空行",{clean:false}).parts[0].body,"开头\n　\n空行");
+const broken="第一章 上山\n山坡上的小路延伸到远方\n远方是一片云海。\n下一段文字不能合并\n\n保留空行边界\n第二章 下山\n归来";
+const repaired=parse(broken,{merge:true});
+assert.equal(repaired.parts.length,2);
+assert.equal(repaired.parts[0].body,"山坡上的小路延伸到远方远方是一片云海。\n下一段文字不能合并\n保留空行边界");
+assert.ok(parse(broken).parts[0].body.includes("远方\n远方"));
+const large=Array.from({length:2400},(_,i)=>"第"+(i+1)+"章 长路\n"+("远山下有一座小城。\n".repeat(180))).join("\n");
+console.time("index");
+const indexed=parse(large);
+console.timeEnd("index");
+assert.equal(indexed.parts.length,2400);
+assert.equal(indexed.parts[2399].title,"第2400章 长路");
+assert.ok(indexed.parts[0].body instanceof Blob);
+assert.equal((await indexed.parts[2200].body.text()).split("\n").length,180);
+assert.equal(indexed.total,indexed.parts.reduce((n,p)=>n+p.words,0));
+const detail=parse("第一卷 山中\n第1章 出发\n甲\u200b乙\n请收藏本站\nwww.example.com\n番外一 归来\n天明",{ads:true,repair:true});
+assert.equal(detail.parts[1].group,"第一卷 山中");
+assert.equal(detail.parts[1].body,"甲乙");
+assert.equal(detail.parts[2].title,"番外一 归来");
+assert.equal(parse("æµ·",{repair:true}).parts[0].body,"海");
+console.log("PASS",Buffer.byteLength(large),"bytes",indexed.parts.length,"chapters");

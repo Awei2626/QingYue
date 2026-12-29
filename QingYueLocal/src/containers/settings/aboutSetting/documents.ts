@@ -1,0 +1,20 @@
+// Only these packaged documents may be offered in the offline viewer.
+export const documents = [
+  ["隐私政策", "PRIVACY.md"],
+  ["第三方开源声明", "THIRD_PARTY_NOTICES.md"],
+  ["轻阅 · AGPL-3.0", "AGPL-3.0.txt"],
+  ["上游来源与修改记录", "UPSTREAM.md"],
+  ["Kookit 阅读引擎依赖", "third_party/ENGINE_DEPENDENCIES.txt"],
+  ["前端 npm 依赖", "third_party/NPM_LICENSES.txt"],
+  ["网页静态资源", "third_party/WEBVIEW_LICENSES.txt"],
+  ["CHM · LGPL-2.1", "third_party/chmlib-ts/COPYING"],
+  ["CHM 作者", "third_party/chmlib-ts/AUTHORS"],
+  ["DOC", "third_party/kookit/src/libs/doc/LICENSE"],
+  ["RTF", "third_party/kookit/src/libs/rtf/LICENSE"],
+  ["CAJ 转换", "lib/caj2pdf-rust/LICENSE"],
+  ["CAJ 依赖", "lib/caj2pdf-rust/THIRD_PARTY_LICENSES.txt"],
+  ["Speex 语音", "lib/speex/LICENSE.txt"],
+  ["PDF 字符映射", "lib/pdfjs/cmaps/LICENSE"],
+  ["PDF 字体 · Foxit", "lib/pdfjs/standard_fonts/LICENSE_FOXIT"],
+  ["PDF 字体 · Liberation", "lib/pdfjs/standard_fonts/LICENSE_LIBERATION"],
+] as const;

@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'org.local.qingyue'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'org.local.qingyue'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    def key = rootProject.file('QingYueSigning/QingYue.p12')
+    def passwordFile = rootProject.file('QingYueSigning/signing.txt')
+    if (key.exists() && passwordFile.exists()) {
+        signingConfigs {
+            localRelease {
+                storeFile key
+                storePassword passwordFile.text.trim()
+                keyAlias 'qingyue'
+                keyPassword storePassword
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix (project.hasProperty('shelfTest') ? '.shelftest' : '.debug') }
+        release { signingConfig signingConfigs.findByName('localRelease') }
+    }
+}
+
+// Keep Vite output out of the source tree. Gradle skips it on Java-only edits.
+def web = rootProject.file('QingYueLocal')
+def outputDir = layout.buildDirectory.dir('generated/webAssets')
+def npm = System.getProperty('os.name').startsWith('Windows') ? ['cmd.exe','/d','/c','npm.cmd'] : ['npm']
+def installWeb = tasks.register('installWeb', Exec) {
+    workingDir web
+    inputs.files(new File(web,'package.json'), new File(web,'package-lock.json'))
+    outputs.file(new File(web,'node_modules/vite/bin/vite.js'))
+    onlyIf { !new File(web,'node_modules/vite/bin/vite.js').exists() }
+    commandLine npm + ['ci','--legacy-peer-deps','--ignore-scripts','--no-audit','--no-fund']
+}
+def compileWeb = tasks.register('compileWeb', Exec) {
+    dependsOn installWeb
+    workingDir web
+    inputs.files(fileTree(web) {
+        include 'src/**','public/**','index.html','package*.json','vite.config.mts','tsconfig.json','.env*'
+    })
+    outputs.dir(outputDir)
+    environment 'NODE_OPTIONS','--max-old-space-size=6144'
+    commandLine npm + ['run','build','--','--outDir',outputDir.get().asFile.absolutePath,'--emptyOutDir']
+}
+android.sourceSets.main.assets.srcDir(outputDir)
+
+// Only distribution notices enter the APK. Sources stay in the repository.
+def noticesDir = layout.buildDirectory.dir('generated/engineNotices')
+def engineNotices = tasks.register('engineNotices', Sync) {
+    into noticesDir
+    from(rootProject.projectDir) {
+        include 'PRIVACY.md', 'THIRD_PARTY_NOTICES.md', 'third_party/ENGINE_DEPENDENCIES.txt',
+                'third_party/WEBVIEW_LICENSES.txt', 'third_party/NPM_LICENSES.txt',
+                'third_party/chmlib-ts/AUTHORS', 'third_party/chmlib-ts/COPYING',
+                'third_party/kookit/src/libs/doc/LICENSE', 'third_party/kookit/src/libs/rtf/LICENSE'
+    }
+}
+android.sourceSets.main.assets.srcDir(noticesDir)
+tasks.named('preBuild').configure { dependsOn compileWeb, engineNotices }
+
+tasks.register('livePreview', Exec) {
+    group = 'application'
+    description = 'Start Vite and launch the preview on one connected Android device'
+    dependsOn 'assembleDebug'
+    workingDir rootProject.projectDir
+    commandLine 'node', 'QingYueLocal/preview.mjs', '--install'
+    if (project.hasProperty('previewSerial')) args project.property('previewSerial')
+}
