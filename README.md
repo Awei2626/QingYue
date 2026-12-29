@@ -4,7 +4,7 @@
 
 [GitHub 仓库](https://github.com/Awei2626/QingYue) · [更新记录](CHANGELOG.md) · [隐私政策](PRIVACY.md) · [开源许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-1.0.0 源码已于 2026 年 12 月 29 日公开。正式 APK 尚未在 GitHub Releases 发布。自行构建请参考下方说明。
+安装包可在 [GitHub Releases](https://github.com/Awei2626/QingYue/releases) 下载。请核对版本号并选择 APK 附件。自行构建请参考下方说明。
 
 ## 使用轻阅
 
