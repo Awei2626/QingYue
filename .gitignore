@@ -26,6 +26,12 @@ node_modules/
 my_secret.txt
 *.aab
 *.apk.idsig
-/图书测试.txt
-/凡人修仙传*.txt
-/《凡人修仙传》*.txt
+# Local test books and backup archives in the project root
+/*.txt
+/*.epub
+/*.pdf
+/*.mobi
+/*.azw
+/*.azw3
+/*.zip
+/test-books/

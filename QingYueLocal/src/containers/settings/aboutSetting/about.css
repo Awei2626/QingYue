@@ -1,3 +1,10 @@
+.qy-index a.qy-repository, .setting-dialog-new-title a.qy-repository {
+  display: inline-block;
+  min-height: 0;
+  color: var(--accent, inherit);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 dialog.qy-about {
   color-scheme: light dark;
   margin: auto;

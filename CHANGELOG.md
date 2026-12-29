@@ -1,6 +1,14 @@
 # 轻阅更新记录
 
-## 1.0.0 · 首个 Android 正式版（待发布）
+## 1.0.0 · Android
+
+- 2026-12-29 · [首次公开源码](https://github.com/Awei2626/QingYue/commit/b2d8c03fd2764e2e68740c035bfa46224ad884ab)。
+- 正式 APK 尚未在 GitHub Releases 发布。
+
+### 首次公开后的本地修改（尚未发布）
+
+- 在关于页面加入轻阅 GitHub 仓库入口，保留离线许可与上游致谢。
+- Windows 预览脚本自动查找 ADB 和设备，可用 `-Serial` 指定已连接的设备。
 
 ### 本地书库
 

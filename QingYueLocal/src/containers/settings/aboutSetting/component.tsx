@@ -1,6 +1,6 @@
 import { Trans } from "react-i18next";
 import { useState } from "react";
-import AboutDialog from "./AboutDialog";
+import AboutDialog, { RepositoryLink } from "./AboutDialog";
 import packageJson from "../../../../package.json";
 
 export default function AboutSetting() {
@@ -14,7 +14,7 @@ export default function AboutSetting() {
       开源致谢 · Koodo Reader · App by Troye · AGPL-3.0
     </div>
     <div className="setting-dialog-new-title">
-      源码待发布
+      <RepositoryLink />
       <button className="change-location-button" onClick={() => setOpen(true)}>
         开源许可与隐私政策
       </button>

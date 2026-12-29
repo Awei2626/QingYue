@@ -278,6 +278,12 @@ public class Shelf extends Activity {
    }
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
     String request=r.getUrl().toString();
+    if(r.isForMainFrame() && r.hasGesture() && "https://github.com/Awei2626/QingYue".equals(request)
+       && v.getUrl()!=null && v.getUrl().startsWith(home+"index.html#/manager")){
+     try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
+     catch(ActivityNotFoundException | SecurityException e){ toast("无法打开项目地址，请检查浏览器"); }
+     return true;
+    }
     if(r.isForMainFrame()&&r.hasGesture()&&"qingyue://backup".equals(request)
        &&v.getUrl()!=null&&v.getUrl().startsWith(home+"index.html#/manager")){
      new LocalBackup(Shelf.this).show();

@@ -34,7 +34,12 @@ try {
   const open = page.getByRole("button", { name: "关于轻阅与开源许可" });
   await open.click();
   const modal = page.locator("dialog.qy-about[open]");
-  await modal.getByText("源码待发布", { exact: true }).waitFor();
+  const checkRepository = async container => {
+    const link = container.getByRole("link", { name: /GitHub 源码/ });
+    await link.waitFor();
+    assert.equal(await link.getAttribute("href"), "https://github.com/Awei2626/QingYue");
+  };
+  await checkRepository(modal);
   const items = modal.locator(".qy-index button");
   const count = await items.count();
   assert.ok(count >= 17);
@@ -65,8 +70,9 @@ try {
   await page.setViewportSize({ width: 1200, height: 820 });
   await page.locator(".setting-icon-container .icon-setting").click();
   await page.locator(".setting-dialog-sidebar-item .icon-detail").click();
+  await checkRepository(page.locator(".setting-dialog-container"));
   await page.getByRole("button", { name: "开源许可与隐私政策" }).click();
-  await modal.getByText("源码待发布", { exact: true }).waitFor();
+  await checkRepository(modal);
   await page.evaluate(() => window.shelfBack());
   await modal.waitFor({ state: "detached" });
   await page.locator(".setting-dialog-container").waitFor();

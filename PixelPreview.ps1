@@ -1,6 +1,25 @@
+param([string]$Serial = $env:ANDROID_SERIAL)
+
+$ErrorActionPreference = 'Stop'
+$properties = Join-Path $PSScriptRoot 'local.properties'
+$sdk = if (Test-Path -LiteralPath $properties) {
+  $line = Get-Content -LiteralPath $properties | Where-Object { $_ -match '^\s*sdk\.dir\s*=' } | Select-Object -First 1
+  if ($line) { ($line -split '=', 2)[1].Trim() -replace '\\([:\\ ])', '$1' }
+}
+$adb = foreach ($dir in @($sdk, $env:ANDROID_HOME, $env:ANDROID_SDK_ROOT)) {
+  if (!$dir) { continue }
+  $path = Join-Path $dir 'platform-tools\adb.exe'
+  if (Test-Path -LiteralPath $path -PathType Leaf) { $path; break }
+}
+if (!$adb) { $adb = (Get-Command adb.exe -CommandType Application -ErrorAction SilentlyContinue).Source }
+if (!$adb) { throw 'ADB not found. Set ANDROID_HOME or sdk.dir in local.properties.' }
+$devices = @(& $adb devices | ForEach-Object { if ($_ -match '^(\S+)\s+device$') { $Matches[1] } })
+if (!$Serial -and $devices.Count -eq 1) { $Serial = $devices[0] }
+if (!$Serial -or $Serial -notin $devices) {
+  throw "Connect one authorized device or pass -Serial <id>. Available devices: $($devices -join ', ')"
+}
+$phone = $Serial
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-$adb='D:\SDK\platform-tools\adb.exe'
-$phone='emulator-5554'
 function Start-PhoneCommand([string]$command) {
  $p=New-Object System.Diagnostics.Process
  $p.StartInfo.FileName=$adb
@@ -12,7 +31,7 @@ function Start-PhoneCommand([string]$command) {
  return $p
 }
 $form=New-Object Windows.Forms.Form
-$form.Text='Pixel 8  |  QingYue  |  Right click: Back'
+$form.Text="$phone  |  QingYue  |  Right click: Back"
 $form.StartPosition='CenterScreen'
 $h=[math]::Min(910,[Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height-95)
 $form.ClientSize=New-Object Drawing.Size([int]($h*0.45),$h)

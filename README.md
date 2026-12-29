@@ -2,14 +2,16 @@
 
 轻阅是一款面向 Android 的本地电子书阅读器。把手机里的书导入书架，按分组和收藏整理，打开书就能从上次的位置继续阅读。书库和阅读记录保存在设备上，无需注册账号。
 
-[更新记录](CHANGELOG.md) · [隐私政策](PRIVACY.md) · [开源许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[GitHub 仓库](https://github.com/Awei2626/QingYue) · [更新记录](CHANGELOG.md) · [隐私政策](PRIVACY.md) · [开源许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+1.0.0 源码已于 2026 年 12 月 29 日公开。正式 APK 尚未在 GitHub Releases 发布。自行构建请参考下方说明。
 
 ## 使用轻阅
 
 1. 在 Android 8.0 或更高版本的设备上安装 APK。建议使用新版 Android System WebView，网页资源以 Chromium 130 为构建目标。
 2. 初次打开书架为空。点击右上角的「＋」选择本地文件。常用格式包括 TXT、EPUB、PDF、MOBI、AZW3、DOCX、FB2、CHM、CBZ 和 CBT。
 3. 长按封面可加入收藏、分组、导出、分享或移入回收站。进入「我的 → 完整管理界面」可管理笔记和阅读设置。
-4. 如需查看授权与数据说明，打开「我的 → 关于轻阅与开源许可」。所有文档都可离线阅读。
+4. 打开「我的 → 关于轻阅与开源许可」可离线阅读文档。点击「GitHub 源码」可通过外部应用访问项目仓库。
 
 ## 备份与换机
 

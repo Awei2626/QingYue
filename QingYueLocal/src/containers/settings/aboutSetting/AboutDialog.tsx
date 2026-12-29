@@ -3,6 +3,14 @@ import pkg from "../../../../package.json";
 import { documents } from "./documents";
 import "./about.css";
 
+export function RepositoryLink() {
+  return (
+    <a className="qy-repository" href="https://github.com/Awei2626/QingYue" rel="noreferrer">
+      GitHub 源码 ↗
+    </a>
+  );
+}
+
 export default function AboutDialog({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [page, select] = useState<number | null>(null);
@@ -40,7 +48,7 @@ export default function AboutDialog({ close }: { close: () => void }) {
         </div>
         <div className="qy-index" hidden={page !== null}>
           <strong>轻阅 QingYue {pkg.version}</strong>
-          <div>源码待发布</div>
+          <div><RepositoryLink /></div>
           <div>基于 Koodo Reader 修改 · App by Troye</div>
           <div>AGPL-3.0 · 使用 chmlib-ts（LGPL-2.1）</div>
           {documents.map(([label, path], i) => (
